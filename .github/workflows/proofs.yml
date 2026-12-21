@@ -60,7 +60,7 @@ jobs:
         run: echo "f88ef1b9fb37f6d7742af2d11dc6202265eb3546ceb7d8155dfbfba6b5a2e168  proofs/tools/evidence-check.mjs" | sha256sum -c -
       - name: Every token proven or blessed
         # Every token is proven. type/scale, type/roles and color/hairline are pinned in
-        # proofs/blessings.json (sigCheck local-until-hanko). This gate is hard: it stays red until
-        # the blessing's evidence is in the repo, in a form the Coordinator rules on (approved chitin
-        # records are not vendored into this public repo). A changed scale.json unblesses itself.
-        run: node proofs/tools/evidence-check.mjs proofs
+        # proofs/blessings.json and blessed by the owner's signed chitin intent 960b990ec7e3,
+        # vendored byte-identical at proofs/blessings/960b990ec7e3.json. Hard gate, signatures
+        # verified with `chitin intent verify`. A changed scale.json unblesses itself.
+        run: node proofs/tools/evidence-check.mjs --verify-sigs proofs
