@@ -1,0 +1,18 @@
+{
+  "title": "bobby",
+  "publicKey": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEv8FkxMEK0d3GWoTGcmz7UdqJmqn9WwoIble5btH/fM1kY9SGphfex9Mw3Idq29QBo4U2kWp0Gho+hEhzgE4nmw==",
+  "webauthn": {
+    "rpId": "basis.tail556f5b.ts.net",
+    "origin": "https://basis.tail556f5b.ts.net"
+  },
+  "credentials": [
+    {
+      "id": "oEsOghgWPh1lbmdHBjIcBWWMHcQ",
+      "cose": "pQECAyYgASFYIP6yxsae9gJOOXFJdzRx6P_rb8pLPbyqUdwYZTofv1EOIlggVswV0KQiCOjS-7iN80_zax3KiGs5qIAmFTrL57BBzts",
+      "label": "phobos",
+      "added": "2026-11-04T22:08:21.857Z",
+      "nonce": "ab0ea3834f55e47b8f2462bd2ac31cf6",
+      "endorsement": "MEUCIAcBup0YgTy/+ImaE0sYfF2R3Pz2d43t/VIuXOYogOAqAiEA3SyhgkxoVLW4PEXNvTF8/ysMjjxA7lLLnykSrkYe24E="
+    }
+  ]
+}

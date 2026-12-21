@@ -63,6 +63,17 @@ jobs:
         # proofs/blessings.json and blessed by the owner's signed chitin intent 960b990ec7e3,
         # vendored byte-identical at proofs/blessings/960b990ec7e3.json. Hard gate on the record
         # text and pins; a changed scale.json unblesses itself.
-        # Signatures are verified locally until hanko ships: see sigCheck "local-until-hanko" in
-        # the header of proofs/tools/evidence-check.mjs (aya ae364ef).
+        # This checker's sigCheck is "local-until-hanko": see the header of
+        # proofs/tools/evidence-check.mjs (aya ae364ef). The signature itself is checked offline by
+        # the two steps after this one.
         run: node proofs/tools/evidence-check.mjs proofs
+      - name: Passkey trust anchor is the pinned one
+        # proofs/keys/bobby.json: Bobby's seat key and the passkey credential it endorses, public
+        # keys only (from chitin's seats.d/bobby.json and registered credentials). Changing the
+        # anchor means changing this pin, in review.
+        run: echo "27552b1d2825c734f70294b95d90ebee2d6a66f1efd80a50676a5dfcf58420fc  proofs/keys/bobby.json" | sha256sum -c -
+      - name: Every blessing's passkey signature verifies (offline)
+        # WebAuthn ES256 over authenticatorData || sha256(clientDataJSON), the challenge recomputed
+        # from the record's frame (it binds the intent text), the rpId hash, UP and UV, and the
+        # credential's endorsement by the seat key. node:crypto only, no egress.
+        run: node proofs/tools/verify-sigs.mjs proofs
