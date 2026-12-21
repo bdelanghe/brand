@@ -4,7 +4,7 @@
   "title": "Bounded Systems content tokens",
   "description": "The contract for canonical brand copy. Each token is a DTCG-style { $value, $description }. Mirrors tokens.json for the verbal layer.",
   "type": "object",
-  "required": ["name", "tagline", "description"],
+  "required": ["name"],
   "properties": {
     "$description": { "type": "string" }
   },

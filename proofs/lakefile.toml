@@ -1,0 +1,8 @@
+name = "brand-proofs"
+version = "0.1.0"
+defaultTargets = ["Brand"]
+
+# Core Lean only: the proofs are finite integer arithmetic, closed by `decide +kernel`.
+
+[[lean_lib]]
+name = "Brand"

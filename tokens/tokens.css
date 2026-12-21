@@ -15,7 +15,7 @@
   --bs-color-ink: #16221C;
   --bs-color-ink-soft: #5C6B63;
   --bs-color-ink-mono: #5E6B62;
-  --bs-color-line: #888374;
+  --bs-color-line: #16221C82;
   --bs-color-status-warning: #7A4E17;
   --bs-color-status-warning-tint: #F3E8D6;
   --bs-color-status-negative: #9C2016;
@@ -29,8 +29,8 @@
   --bs-text-h1: 46px;
   --bs-text-h2: 26px;
   --bs-text-title: 18px;
-  --bs-text-body: 15px;
-  --bs-text-label: 11px;
+  --bs-text-body: 16px;
+  --bs-text-label: 14px;
   --bs-radius-none: 0px;
   --bs-radius-lg: 18px;
   --bs-radius-md: 12px;
@@ -76,21 +76,21 @@
 }
 .bs-text-body {
   font-family: "IBM Plex Sans", sans-serif;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 400;
   line-height: 1.5;
   letter-spacing: 0;
 }
 .bs-text-prose {
   font-family: "IBM Plex Serif", serif;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 400;
   line-height: 1.6;
   letter-spacing: 0;
 }
 .bs-text-label {
   font-family: "IBM Plex Mono", monospace;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 500;
   line-height: 1;
   letter-spacing: 0.14em;
