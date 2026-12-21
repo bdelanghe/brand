@@ -61,7 +61,7 @@ for (const dir of repoDirs) {
   for (const [k, val] of Object.entries(flatten(raw))) catalog[k] = { value: val, source: basename(dir) };
 }
 // `required` tokens must exist in the MERGED catalog — core supplies them, so a surface
-// extends (adds keys) without restating name/tagline/description.
+// extends (adds keys) without restating name/description.
 for (const req of schema.required || []) if (!(req in catalog)) schemaErrors.push(`merged catalog: missing required token '${req}'`);
 const valueSet = new Set(Object.values(catalog).map((c) => c.value));
 
