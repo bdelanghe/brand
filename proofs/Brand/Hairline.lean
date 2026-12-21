@@ -4,18 +4,10 @@ import Brand.Srgb
 
     A rule is non-text UI (WCAG 1.4.11), so it must clear 3:1 against what it is drawn on. It ships
     translucent, so what a reader sees is the composite (Srgb.lean, `compLum`), and the surfaces it
-    must clear are not a hand-kept list: they are every opaque primitive whose luminance lower bound
-    is ≥ the declared cutoff (`IsLight`, cutoff from proofs/scale.json), computed here from the
-    shipped codes. -/
+    must clear are not a hand-kept list or a luminance cutoff: they are the color.* tokens that
+    tokens.json tags with role "surface", each resolved to the primitive it aliases
+    (Tokens.lean, `surfaceRoles`). -/
 namespace Brand
-
-/-- A surface is light when its WCAG luminance is ≥ `m` (at `lum`'s scale, 10^11) even at the low
-    end of its interval. `m` is a choice: proofs/scale.json `hairline.lightMin`, in the blessed
-    color/hairline record, emitted as `Brand.hairlineLightMin`. -/
-def IsLight (m : Nat) (t : LinTable) (c : Color) : Bool := decide (m ≤ (lum t c).1)
-
-/-- The light surfaces among `p`, in token order. -/
-def lightOf (m : Nat) (t : LinTable) (p : List Color) : List Color := p.filter (IsLight m t)
 
 /-- The color named `n` in `p` (the default, all zeros, when absent). -/
 def colorOf (p : List Color) (n : String) : Color := (p.find? (·.name == n)).getD default

@@ -13,7 +13,7 @@
     },
     {
       "subject": "color/hairline",
-      "pin": "0830c781fc68be49bba178dec49f4e94a676c364ef1c9eac62e7f14d8ffb75fa"
+      "pin": "a7174b78ef9fcd25c21ed5ecdba64800a1169ddbfeef4eb5aad6adf47a91329f"
     }
   ],
   "tokens": [
@@ -151,9 +151,10 @@
       "name": "primitive.line",
       "value": "#16221C82",
       "inputs": "color/hairline",
-      "derivation": "ink-900 at the least whole-percent α clearing 3:1 over every light primitive (worst case): α = 51%, alpha byte 0x82",
+      "derivation": "ink-900 at the least whole-percent α clearing 3:1 over every surface-role primitive (worst case): α = 51%, alpha byte 0x82",
       "theorems": [
         "linTable_sound",
+        "surfaces_resolve",
         "light_surfaces",
         "hairline_on_every_surface",
         "hairline_alpha_minimal",
@@ -168,6 +169,7 @@
       "derivation": "aliases primitive.line",
       "theorems": [
         "linTable_sound",
+        "surfaces_resolve",
         "light_surfaces",
         "hairline_on_every_surface",
         "hairline_alpha_minimal",

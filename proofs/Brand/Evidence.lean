@@ -11,6 +11,7 @@ namespace Brand
 #check @sizes_separated
 #check @recipes_use_roles
 #check @linTable_sound
+#check @surfaces_resolve
 #check @light_surfaces
 #check @hairline_on_every_surface
 #check @hairline_alpha_minimal

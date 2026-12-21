@@ -309,11 +309,19 @@ def primitives : List Color := [
   { name := "red-100", r := 244, g := 222, b := 221 }
 ]
 
+/-- Every color.* token tagged bdelanghe.role "surface", as shipped, and the primitive it aliases. -/
+def surfaceRoles : List (String × String) := [
+  ("accent-tint", "clay-100"),
+  ("paper", "paper"),
+  ("card", "white"),
+  ("card-alt", "cream"),
+  ("status-warning-tint", "amber-100"),
+  ("status-negative-tint", "red-100")
+]
+
 /-- The hairline's source primitive and its bar in tenths (proofs/scale.json hairline). -/
 def hairlineFrom : String := "ink-900"
 def hairlineMin : Nat := 30
-/-- The light-surface cutoff, WCAG luminance 0.6 at lum's scale (proofs/scale.json hairline.lightMin). -/
-def hairlineLightMin : Nat := 60000000000
 
 /-- The alpha, whole percent (proposed; hairline_alpha_minimal checks it is the least). -/
 def alpha : Nat := 51
