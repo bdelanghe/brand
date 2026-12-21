@@ -1,8 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none" role="img" aria-label="Robert DeLanghe">
-  <!-- monogram: r + d, the d's bowl left open — a door ajar. Transparent —
-       for placement on an accent-colored surface (lockups, social cards).
+  <!-- Generated from svg/mark/mark-on-accent.svg by tools/render-svg.mjs. Edit the source, then run npm run svg. -->
+  <!-- monogram: r + d, the d's bowl left open — a door ajar. No background:
+       for placement on an accent surface (lockups, social cards).
        Made to be inlined: colours are bs-color custom properties the host page supplies. -->
-  <g fill="none" style="stroke: var(--bs-color-on-accent)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round">
+  <g fill="none" style="stroke: #FFFFFF" stroke-width="34" stroke-linecap="round" stroke-linejoin="round">
     <!-- r -->
     <path d="M150 196 V340"/>
     <path d="M150 232 q0 -36 54 -36"/>
@@ -10,5 +11,5 @@
     <path d="M362 150 V340"/>
     <path d="M362 300 a52 52 0 1 1 -52 -52"/>
   </g>
-  <circle cx="362" cy="356" r="9" style="fill: var(--bs-color-mark-dot)"/>
+  <circle cx="362" cy="356" r="9" style="fill: #56D4DD"/>
 </svg>

@@ -40,8 +40,10 @@ lone                        per-component a11y spec engine (jsr:@bounded-systems
   families. One superfamily rather than three separate picks — Plex Sans / Serif / Mono
   share metrics and drawing, so the pairing is restrained by construction.
 - `mark/`, `lockup/`, `favicon-32.png` — the personal "r+d, door ajar" monogram, recolored
-  to the brick accent. Every colour in these SVGs is a `--bs-color-*` token, never a literal; `npm test` fails on any
-  literal (`test/svg-colors.test.mjs`). `tools/render-svg.mjs` resolves the tokens for rasterizing the PNG.
+  to the brick accent. Their sources live in `svg/`, where every colour is a `--bs-color-*` token, never a literal;
+  `npm test` fails on any literal (`test/svg-colors.test.mjs`). The shipped `mark/` and `lockup/` SVGs are generated
+  from them by `npm run svg` (`tools/render-svg.mjs`) with the tokens resolved, because an SVG used as a favicon or
+  `<img>` cannot load `tokens.css`. Edit the sources only; the test fails if a shipped SVG is stale.
 - `content/strings.json` + `tools/{coverage,content,meta,a11y}.mjs` — content-token catalog
   and the design-system coverage/meta/a11y checks a downstream site's CI calls directly.
 

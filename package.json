@@ -58,6 +58,8 @@
     "content:check": "node tools/content.mjs --check",
     "meta": "node tools/meta.mjs",
     "a11y": "node tools/a11y.mjs",
-    "a11y:check": "node tools/a11y.mjs --check"
+    "a11y:check": "node tools/a11y.mjs --check",
+    "svg": "node tools/render-svg.mjs --write",
+    "svg:check": "node tools/render-svg.mjs --check"
   }
 }
