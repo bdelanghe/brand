@@ -312,6 +312,8 @@ def primitives : List Color := [
 /-- The hairline's source primitive and its bar in tenths (proofs/scale.json hairline). -/
 def hairlineFrom : String := "ink-900"
 def hairlineMin : Nat := 30
+/-- The light-surface cutoff, WCAG luminance 0.6 at lum's scale (proofs/scale.json hairline.lightMin). -/
+def hairlineLightMin : Nat := 60000000000
 
 /-- The alpha, whole percent (proposed; hairline_alpha_minimal checks it is the least). -/
 def alpha : Nat := 51

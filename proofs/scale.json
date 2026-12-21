@@ -14,6 +14,7 @@
   "hairline": {
     "from": "ink-900",
     "min": 3,
-    "$description": "primitive.line is this primitive at the smallest whole-percent alpha that clears `min`:1 (WCAG 1.4.11 non-text) over every light opaque primitive (luminance ≥ 0.6), in the worst case over the alpha's 8-bit neighbours. Shipped as hex8: the site's CSS gate bans colour functions."
+    "lightMin": 0.6,
+    "$description": "primitive.line is this primitive at the smallest whole-percent alpha that clears `min`:1 (WCAG 1.4.11 non-text) over every light opaque primitive (WCAG relative luminance ≥ `lightMin`, the surfaces it is drawn on; 0.6 takes in paper, white, cream and the 100 tints and leaves out clay-200 and darker), in the worst case over the alpha's 8-bit neighbours. Shipped as hex8: the site's CSS gate bans colour functions."
   }
 }

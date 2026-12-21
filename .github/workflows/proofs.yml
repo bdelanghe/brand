@@ -59,10 +59,9 @@ jobs:
         # bounded-systems/aya tools/evidence-check.mjs at ae364ef: blessings are chitin intents.
         run: echo "f88ef1b9fb37f6d7742af2d11dc6202265eb3546ceb7d8155dfbfba6b5a2e168  proofs/tools/evidence-check.mjs" | sha256sum -c -
       - name: Every token proven or blessed
-        # Every token is proven. type/scale, type/roles and color/hairline are pinned in
-        # proofs/blessings.json (sigCheck local-until-hanko) and wait for the owner's signed chitin
-        # intent. Warn-only until it is vendored at proofs/blessings/<intent>.json; then drop the
-        # `|| echo` so it gates. A changed scale.json unblesses itself.
-        run: |
-          node proofs/tools/evidence-check.mjs proofs \
-            || echo "::warning title=Unblessed choices::type/scale, type/roles and color/hairline await the owner's signed intent (pins in proofs/blessings.json)"
+        # Hard gate. Every token is proven; type/scale, type/roles and color/hairline must be
+        # blessed by a signed chitin intent over their current pins (proofs/blessings.json +
+        # proofs/blessings/<intent>.json). sigCheck "local-until-hanko": CI checks the pins and the
+        # vendored record; the signature is checked locally with `--verify-sigs` until hanko ships
+        # an offline verifier. A changed scale.json moves its pin and unblesses itself.
+        run: node proofs/tools/evidence-check.mjs proofs

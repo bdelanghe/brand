@@ -55,7 +55,6 @@ const compLum = (f, s, a) => {
   const L = [0, 1, 2].map((i) => chanLo(f[i], s[i], a)), H = [0, 1, 2].map((i) => chanHi(f[i], s[i], a));
   return [2126 * lin[L[0]][0] + 7152 * lin[L[1]][0] + 722 * lin[L[2]][0], 2126 * lin[H[0]][1] + 7152 * lin[H[1]][1] + 722 * lin[H[2]][1]];
 };
-const lightMin = 6e10;
 // Worst-case contrast ratio of the composite against the surface (for the description and report).
 const worst = (f, s, a) => { const c = compLum(f, s, a), l = lum(s); return (l[0] + off) / (c[1] + off); };
 
@@ -73,6 +72,10 @@ const opaque = (j) => Object.entries(j.primitive)
   });
 const hl = scale.hairline;
 const mTenths = Math.round(10 * hl.min);
+// The light-surface cutoff is a choice (WCAG relative luminance), declared in scale.json and pinned
+// in the color/hairline record; at lum's scale (10^11).
+if (!(typeof hl.lightMin === "number" && hl.lightMin > 0 && hl.lightMin < 1)) throw new Error("proofs/scale.json hairline.lightMin must be a luminance in (0, 1)");
+const lightMin = Math.round(hl.lightMin * 1e11);
 const prims0 = opaque(srcJson);
 const ink0 = prims0.find((p) => p.name === hl.from);
 if (!ink0) throw new Error(`hairline.from ${hl.from} is not an opaque primitive`);
@@ -83,7 +86,7 @@ if (!alpha) throw new Error(`no alpha ≤ 100% clears ${hl.min}:1 on every light
 const alphaByte = idiv(255 * alpha + 50, 100);
 const lineHex = `#${ink0.rgb.map(hex2).join("")}${hex2(alphaByte)}`;
 const fmt = (r) => (Math.floor(r * 100) / 100).toFixed(2);
-const lineDesc = `Hairline / divider, derived (proofs/scale.json hairline): ${hl.from} (#${ink0.rgb.map(hex2).join("")}) at ${alpha}% alpha, shipped as hex8 (alpha byte round(255·${alpha}/100) = 0x${hex2(alphaByte)}) because the site's CSS gate bans colour functions. ${alpha}% is the smallest whole percent at which ${hl.from} composited over every light opaque primitive (WCAG luminance ≥ 0.6: ${light0.map((s) => s.name).join(", ")}) clears ${hl.min}:1 non-text (WCAG 1.4.11) in the worst case: sRGB source-over at ${alpha}% and both 8-bit alpha neighbours, each channel code floored and ceiled. Worst cases at ${alpha}%: ${light0.map((s) => `${s.name} ${fmt(worst(ink0.rgb, s.rgb, alpha))}`).join(", ")}. At ${alpha - 1}%: ${light0.filter((s) => !meets(mTenths, compLum(ink0.rgb, s.rgb, alpha - 1), lum(s.rgb))).map((s) => `${s.name} ${fmt(worst(ink0.rgb, s.rgb, alpha - 1))}`).join(", ")}. Proved in proofs/Brand/Theorems.lean: light_surfaces, hairline_on_every_surface, hairline_alpha_minimal, line_is_ink_at_alpha (over linTable_sound).`;
+const lineDesc = `Hairline / divider, derived (proofs/scale.json hairline): ${hl.from} (#${ink0.rgb.map(hex2).join("")}) at ${alpha}% alpha, shipped as hex8 (alpha byte round(255·${alpha}/100) = 0x${hex2(alphaByte)}) because the site's CSS gate bans colour functions. ${alpha}% is the smallest whole percent at which ${hl.from} composited over every light opaque primitive (WCAG luminance ≥ ${hl.lightMin}, proofs/scale.json hairline.lightMin: ${light0.map((s) => s.name).join(", ")}) clears ${hl.min}:1 non-text (WCAG 1.4.11) in the worst case: sRGB source-over at ${alpha}% and both 8-bit alpha neighbours, each channel code floored and ceiled. Worst cases at ${alpha}%: ${light0.map((s) => `${s.name} ${fmt(worst(ink0.rgb, s.rgb, alpha))}`).join(", ")}. At ${alpha - 1}%: ${light0.filter((s) => !meets(mTenths, compLum(ink0.rgb, s.rgb, alpha - 1), lum(s.rgb))).map((s) => `${s.name} ${fmt(worst(ink0.rgb, s.rgb, alpha - 1))}`).join(", ")}. Proved in proofs/Brand/Theorems.lean: light_surfaces, hairline_on_every_surface, hairline_alpha_minimal, line_is_ink_at_alpha (over linTable_sound).`;
 
 // 2. Rewrite only the derived lines of tokens.json (it is hand-formatted; keep every other byte).
 let out = src.split("\n");
@@ -169,6 +172,8 @@ ${prims.map((p) => `  { name := "${p.name}", r := ${p.rgb[0]}, g := ${p.rgb[1]},
 /-- The hairline's source primitive and its bar in tenths (proofs/scale.json hairline). -/
 def hairlineFrom : String := "${hl.from}"
 def hairlineMin : Nat := ${mTenths}
+/-- The light-surface cutoff, WCAG luminance ${hl.lightMin} at lum's scale (proofs/scale.json hairline.lightMin). -/
+def hairlineLightMin : Nat := ${lightMin}
 
 /-- The alpha, whole percent (proposed; hairline_alpha_minimal checks it is the least). -/
 def alpha : Nat := ${alpha}
@@ -183,7 +188,8 @@ end Brand
 // every token is PROVEN (named theorems, which Brand/Evidence.lean #checks) or needs a BLESSED
 // exception; every choice needs a blessing, a hanko signature over the sha256 pin of its record.
 // A changed record unblesses itself. The choices are the unprovable inputs: the scale (base,
-// ratio), the role assignment (steps, floor, size budget), and the hairline (from, min).
+// ratio), the role assignment (steps, floor, size budget), and the hairline (from, min, and the
+// light-surface cutoff lightMin, which decides which surfaces the alpha must clear).
 const canon = (v) => Array.isArray(v) ? `[${v.map(canon).join(",")}]`
   : v && typeof v === "object" ? `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${canon(v[k])}`).join(",")}}`
   : JSON.stringify(v);
@@ -191,7 +197,7 @@ const pin = (v) => createHash("sha256").update(canon(v)).digest("hex");
 const choices = [
   { subject: "type/scale", record: { base: scale.base.px, ratio: [scale.ratio.num, scale.ratio.den] } },
   { subject: "type/roles", record: { steps: scale.steps, floor: scale.floor.px, maxSizes: scale.maxSizes } },
-  { subject: "color/hairline", record: { from: hl.from, min: hl.min } },
+  { subject: "color/hairline", record: { from: hl.from, min: hl.min, lightMin: hl.lightMin } },
 ].map(({ subject, record }) => ({ subject, pin: pin(record) }));
 const how = (k) => `${scale.base.px}px × (${scale.ratio.num}/${scale.ratio.den})^${k} = ${(scale.base.px * (scale.ratio.num / scale.ratio.den) ** k).toFixed(2)}px → ${stepPx(k)}px`;
 const lineTheorems = ["linTable_sound", "light_surfaces", "hairline_on_every_surface", "hairline_alpha_minimal", "line_is_ink_at_alpha"];

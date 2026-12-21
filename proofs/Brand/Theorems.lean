@@ -52,8 +52,9 @@ theorem linTable_sound :
 /-- The ink the hairline is made of: the primitive named in proofs/scale.json. -/
 def ink : Color := colorOf primitives hairlineFrom
 
-/-- The light surfaces: every opaque primitive with luminance ≥ 0.6, computed, not listed. -/
-def lightSurfaces : List Color := lightOf linTable primitives
+/-- The light surfaces: every opaque primitive with luminance ≥ the declared cutoff
+    (`hairlineLightMin`, proofs/scale.json; 0.6), computed, not listed. -/
+def lightSurfaces : List Color := lightOf hairlineLightMin linTable primitives
 
 /-- Which primitives are light, by name, as computed. -/
 theorem light_surfaces :
@@ -78,7 +79,7 @@ theorem hairline_alpha_minimal :
 theorem line_is_ink_at_alpha :
     IsAt lineHex ink alpha ∧
     (lineHex.a = 255 * alpha / 100 ∨ lineHex.a = (255 * alpha + 99) / 100) ∧
-    hairlineMin = 30 ∧ ink.name = "ink-900" := by
+    hairlineMin = 30 ∧ hairlineLightMin = 6 * 10 ^ 10 ∧ ink.name = "ink-900" := by
   decide +kernel
 
 /-! Not vacuous: a lower alpha fails, and the light filter excludes a pale primitive. -/
@@ -86,6 +87,8 @@ theorem line_is_ink_at_alpha :
 /-- At 40% ink-900 fails 3:1 on paper. -/
 example : ¬ HairlineMeets linTable 30 ink (colorOf primitives "paper") 40 := by decide +kernel
 /-- clay-200 (#E0BDB6) is not light, so it is not a surface the hairline must clear. -/
-example : IsLight linTable (colorOf primitives "clay-200") = false := by decide +kernel
+example : IsLight hairlineLightMin linTable (colorOf primitives "clay-200") = false := by decide +kernel
+/-- The cutoff decides the surfaces: at 0.5, clay-200 would be a surface too. -/
+example : IsLight (5 * 10 ^ 10) linTable (colorOf primitives "clay-200") = true := by decide +kernel
 
 end Brand
