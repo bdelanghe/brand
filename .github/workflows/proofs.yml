@@ -61,6 +61,8 @@ jobs:
       - name: Every token proven or blessed
         # Every token is proven. type/scale, type/roles and color/hairline are pinned in
         # proofs/blessings.json and blessed by the owner's signed chitin intent 960b990ec7e3,
-        # vendored byte-identical at proofs/blessings/960b990ec7e3.json. Hard gate, signatures
-        # verified with `chitin intent verify`. A changed scale.json unblesses itself.
-        run: node proofs/tools/evidence-check.mjs --verify-sigs proofs
+        # vendored byte-identical at proofs/blessings/960b990ec7e3.json. Hard gate on the record
+        # text and pins; a changed scale.json unblesses itself.
+        # Signatures are verified locally until hanko ships: see sigCheck "local-until-hanko" in
+        # the header of proofs/tools/evidence-check.mjs (aya ae364ef).
+        run: node proofs/tools/evidence-check.mjs proofs
