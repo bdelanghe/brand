@@ -1,0 +1,19 @@
+{
+  "$description": "The one place this pinning's font sizes and hairline are chosen. proofs/gen.mjs derives every size.text-* and primitive.line in tokens/tokens.json from it; proofs/Brand proves the shipped values. Edit here, then run `bun proofs/gen.mjs`.",
+  "base": { "px": 16, "$description": "Body size, the browser default 1rem. Same scale as bounded-systems/brand." },
+  "ratio": { "num": 9, "den": 8, "$description": "Major second. Each step in use is ≥ 10% from the next (proved)." },
+  "floor": { "px": 12, "$description": "UI text floor (WCAG 1.4.4 support; Impeccable undersized-ui-text; ai-design-tells B4). Every size.text-* is proved ≥ this. The smallest step shipped is 14." },
+  "maxSizes": 7,
+  "steps": {
+    "text-h1": 9,
+    "text-h2": 4,
+    "text-title": 1,
+    "text-body": 0,
+    "text-label": -1
+  },
+  "hairline": {
+    "from": "ink-900",
+    "min": 3,
+    "$description": "primitive.line is this primitive at the smallest whole-percent alpha that clears `min`:1 (WCAG 1.4.11 non-text) over every light opaque primitive (luminance ≥ 0.6), in the worst case over the alpha's 8-bit neighbours. Shipped as hex8: the site's CSS gate bans colour functions."
+  }
+}
