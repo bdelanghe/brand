@@ -4,8 +4,9 @@ name: proofs
 # gen.mjs --check fails if tokens/tokens.json's size.text-* or primitive.line drifted from the
 # scale, or if the generated Lean term no longer matches the shipped values. A failing `lake build`
 # IS the red check: the theorems are evaluated on the real tokens. Modelled on
-# bounded-systems/brand's type.yml. Egress: github.com (elan v4.5.0 release, sha256-pinned, no
-# piped installer) and releases.lean-lang.org (toolchain pinned by proofs/lean-toolchain).
+# bounded-systems/brand's type.yml. Egress: github.com only. The Lean toolchain named in
+# proofs/lean-toolchain (v4.32.2) is fetched as the release tarball and checked against its
+# sha256; no elan, no piped installer.
 # Last step: every token is proven or blessed (aya's evidence gate, run on proofs/).
 on:
   push:
@@ -34,23 +35,34 @@ jobs:
           node-version: "22"
       - name: Fail on type-scale or hairline drift
         run: node proofs/gen.mjs --check
-      - name: Install elan v4.5.0 (sha256-pinned release, no piped installer)
+      - name: Install Lean v4.32.2 (sha256-pinned release tarball)
+        shell: bash
         run: |
-          curl -sSfL -o elan.tgz https://github.com/leanprover/elan/releases/download/v4.5.0/elan-x86_64-unknown-linux-gnu.tar.gz
-          echo "797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4  elan.tgz" | sha256sum -c -
-          tar xzf elan.tgz && ./elan-init -y --default-toolchain none && rm -f elan-init elan.tgz
-          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          set -euo pipefail
+          grep -qx 'leanprover/lean4:v4.32.2' proofs/lean-toolchain
+          curl -sSfL -o lean.tar.zst https://github.com/leanprover/lean4/releases/download/v4.32.2/lean-4.32.2-linux.tar.zst
+          echo "5f2069e6f5db73780f374ccb49ce8ea649aa20a0cebf0116816744c999ce72aa  lean.tar.zst" | sha256sum -c -
+          mkdir -p "$HOME/lean" && tar --zstd -xf lean.tar.zst -C "$HOME/lean" --strip-components=1 && rm -f lean.tar.zst
+          echo "$HOME/lean/bin" >> "$GITHUB_PATH"
       - name: Check the proofs (a sorry fails it)
         working-directory: proofs
         shell: bash
         run: |
-          set -o pipefail
+          set -euo pipefail
+          lean --version | grep -q 'version 4.32.2'
           lake build 2>&1 | tee build.log
-          ! grep -n "declaration uses 'sorry'" build.log
+          if grep -n "declaration uses 'sorry'" build.log; then
+            echo "::error title=sorry::a proof uses sorry"
+            exit 1
+          fi
+      - name: Evidence checker is aya's, byte for byte
+        # bounded-systems/aya tools/evidence-check.mjs at ae364ef: blessings are chitin intents.
+        run: echo "f88ef1b9fb37f6d7742af2d11dc6202265eb3546ceb7d8155dfbfba6b5a2e168  proofs/tools/evidence-check.mjs" | sha256sum -c -
       - name: Every token proven or blessed
-        # Warn-only until type/scale, type/roles and color/hairline carry the owner's hanko
-        # blessing over their current pins; then drop the `|| echo` so it fails. A changed
-        # scale.json unblesses itself. Every token is already proven; only the choices wait.
+        # Every token is proven. type/scale, type/roles and color/hairline are pinned in
+        # proofs/blessings.json (sigCheck local-until-hanko) and wait for the owner's signed chitin
+        # intent. Warn-only until it is vendored at proofs/blessings/<intent>.json; then drop the
+        # `|| echo` so it gates. A changed scale.json unblesses itself.
         run: |
           node proofs/tools/evidence-check.mjs proofs \
-            || echo "::warning title=Unblessed choices::type/scale, type/roles and color/hairline await the owner's blessing (pins in proofs/evidence.json)"
+            || echo "::warning title=Unblessed choices::type/scale, type/roles and color/hairline await the owner's signed intent (pins in proofs/blessings.json)"

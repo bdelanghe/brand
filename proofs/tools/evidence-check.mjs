@@ -1,46 +1,51 @@
 // The PROVEN-or-BLESSED gate. Run after `gen.mjs --check` (evidence.json is current) and
 // `lake build` (every theorem evidence.json names exists and holds).
 //
-//   bun tools/evidence-check.mjs          # exit 1 unless every entry is proven or blessed
-//   bun tools/evidence-check.mjs <dir>    # the same for another project's evidence.json, blessings.json
-//                                         # and keys/hanko.json in <dir> (brand's type/ uses this file)
+//   node tools/evidence-check.mjs                # exit 1 unless every entry is proven or blessed
+//   node tools/evidence-check.mjs <dir>          # the same for another project's evidence.json and
+//                                                # blessings.json in <dir> (brand's type/ uses this file)
+//   node tools/evidence-check.mjs --verify-sigs  # also run `chitin intent verify` on each record (local)
 //
-// A choice (a hue family, the declared pairs) must carry a blessing. A token is proven when
-// evidence.json lists no open claim for it; otherwise its exception must carry a blessing.
-// A blessing counts only when its pin equals the pin computed now (any change to the value
-// or its inputs unblesses it) and its hanko signature verifies against keys/hanko.json over
-//   bless <scope> <subject> sha256:<pin>      (scope: evidence.json's "scope", default bounded-systems/aya)
+// A choice (a hue family, the declared pairs, a blessed tool) must carry a blessing. A token is
+// proven when evidence.json lists no open claim for it; otherwise its exception must carry one.
+//
+// A blessing is a signed chitin intent. blessings.json lists {subject, pin, intent}; the approved
+// record is vendored WHOLE at blessings/<intent>.json (v, id, as, to, hop, frame, sig, at: the
+// signature covers canonical(frame, hop), so it must not be reformatted). Its frame text must
+// carry the line
+//   bless <scope> <subject> file:sha256:<pin>      (scope: evidence.json's "scope", default bounded-systems/aya)
+// sigCheck "local-until-hanko": CI checks the pins (a pin that moved means unblessed); the
+// signature is checked locally with --verify-sigs before the PR, until hanko ships the offline
+// verifier for approved records.
 import { readFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join, resolve } from "node:path";
-import { webcrypto } from "node:crypto";
+import { execFileSync } from "node:child_process";
 
-const root = process.argv[2] ? resolve(process.argv[2]) : join(dirname(fileURLToPath(import.meta.url)), "..");
+const args = process.argv.slice(2);
+const verifySigs = args.includes("--verify-sigs");
+const dirArg = args.find((a) => !a.startsWith("--"));
+const root = dirArg ? resolve(dirArg) : join(dirname(fileURLToPath(import.meta.url)), "..");
 const ev = JSON.parse(readFileSync(join(root, "evidence.json"), "utf8"));
 const scope = ev.scope ?? "bounded-systems/aya";
 const blessings = existsSync(join(root, "blessings.json")) ? JSON.parse(readFileSync(join(root, "blessings.json"), "utf8")).blessings : [];
-const keyPath = join(root, "keys/hanko.json");
-const key = existsSync(keyPath) ? JSON.parse(readFileSync(keyPath, "utf8")) : null;
-
-const b64 = (s) => Uint8Array.from(Buffer.from(s, "base64"));
-// ES256 with a DER signature (the Secure Enclave form, base64 "MEUC…"): WebCrypto wants r||s.
-function derToRaw(der) {
-  let i = 2; const out = [];
-  for (let k = 0; k < 2; k++) { const len = der[i + 1]; let v = der.slice(i + 2, i + 2 + len); i += 2 + len;
-    while (v.length > 32 && v[0] === 0) v = v.slice(1); const p = new Uint8Array(32); p.set(v, 32 - v.length); out.push(p); }
-  const r = new Uint8Array(64); r.set(out[0]); r.set(out[1], 32); return r;
-}
-let pub = null;
-if (key?.alg === "ES256") pub = await webcrypto.subtle.importKey("spki", b64(key.spki), { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
 
 async function blessed(subject, pin) {
   const b = blessings.find((x) => x.subject === subject);
   if (!b) return "no blessing";
   if (b.pin !== pin) return `pin moved (blessed ${b.pin.slice(0, 12)}, now ${pin.slice(0, 12)}): unblessed`;
-  if (!pub) return "blessing present but no hanko key in keys/hanko.json to verify it";
-  if (b.alg !== "ES256") return `signature kind ${b.alg} not verifiable here yet`;
-  const msg = new TextEncoder().encode(`bless ${scope} ${subject} sha256:${pin}`);
-  return (await webcrypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, pub, derToRaw(b64(b.sig)), msg)) ? null : "signature does not verify";
+  if (!/^[A-Za-z0-9_-]{1,64}$/.test(b.intent ?? "")) return "blessing names no chitin intent";
+  const recPath = join(root, "blessings", `${b.intent}.json`);
+  if (!existsSync(recPath)) return `approved record blessings/${b.intent}.json is not vendored`;
+  const rec = JSON.parse(readFileSync(recPath, "utf8"));
+  if (rec.id !== b.intent || rec.as !== "bobby" || !rec.sig || !rec.frame) return "vendored record is not an approved bobby intent";
+  const line = `bless ${scope} ${subject} file:sha256:${pin}`;
+  if (!String(rec.frame.text ?? "").split("\n").some((l) => l.trim() === line)) return `signed text lacks "${line}"`;
+  if (verifySigs) {
+    try { execFileSync("chitin", ["intent", "verify", b.intent, "--subject", `file:sha256:${pin}`, "--json"], { stdio: "pipe" }); }
+    catch { return "chitin intent verify refused the signature"; }
+  }
+  return null;
 }
 
 const bad = [];

@@ -1,1 +1,20 @@
-{"blessings":[]}
+{
+  "sigCheck": "local-until-hanko",
+  "blessings": [
+    {
+      "subject": "type/scale",
+      "pin": "d5aa3cc305aac6c40a3f90806d7d1105cb19b4862f6fb13d10c112cf21373550",
+      "intent": null
+    },
+    {
+      "subject": "type/roles",
+      "pin": "ae39227a4e79c410c17b9a4b345aff6d049d44d5656abc580595a23140771233",
+      "intent": null
+    },
+    {
+      "subject": "color/hairline",
+      "pin": "a7174b78ef9fcd25c21ed5ecdba64800a1169ddbfeef4eb5aad6adf47a91329f",
+      "intent": null
+    }
+  ]
+}
