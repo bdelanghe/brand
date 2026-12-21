@@ -13,11 +13,12 @@
     </g>
     <circle cx="362" cy="356" r="9" fill="#56D4DD"/>
   </g>
-  <!-- text block (bs-text-label / bs-text-h1 / bs-text-body) -->
-  <text x="400" y="262" font-family="IBM Plex Mono, monospace" font-size="20" font-weight="500" letter-spacing="2.8" fill="#FFFFFF" fill-opacity="0.72">ROBERT DELANGHE · RESUME</text>
-  <text x="398" y="346" font-family="IBM Plex Sans, sans-serif" font-size="86" font-weight="600" letter-spacing="-2.15" fill="#FFFFFF">Robert DeLanghe</text>
-  <text x="400" y="404" font-family="IBM Plex Sans, sans-serif" font-size="26" font-weight="400" fill="#F4F1EA">
-    <tspan x="400" dy="0">I make software safe to run when you</tspan>
-    <tspan x="400" dy="34">can&#8217;t fully trust what it will do.</tspan>
-  </text>
+  <!-- text block (bs-text-label / bs-text-h1). No headline: basics.headline is withheld until signed, so the lockup carries name and label only. Block centred on the mark.
+       Mark box: translate y 195, scale 0.469 on the 512u grid, so centre M = 195 + 0.469*256 = 315.064.
+       Step S = 84: label baseline to name baseline, kept unchanged from the published lockup (262 to 346).
+       Cap height 698/1000 for IBM Plex Mono Medium and IBM Plex Sans SemiBold (OS/2 sCapHeight).
+       Block = label cap top (yL - 0.698*20 = yL - 13.96) to name baseline (yL + S).
+       Centre = yL + (84 - 13.96)/2 = yL + 35.02 = M, so yL = 280.044 and yN = yL + 84 = 364.044; rounded to 280 and 364. -->
+  <text x="400" y="280" font-family="IBM Plex Mono, monospace" font-size="20" font-weight="500" letter-spacing="2.8" fill="#FFFFFF" fill-opacity="0.72">ROBERT DELANGHE · RESUME</text>
+  <text x="398" y="364" font-family="IBM Plex Sans, sans-serif" font-size="86" font-weight="600" letter-spacing="-2.15" fill="#FFFFFF">Robert DeLanghe</text>
 </svg>
