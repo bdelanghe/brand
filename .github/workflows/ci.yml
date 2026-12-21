@@ -67,7 +67,15 @@ jobs:
           test "${aefuzz%% *}" -le 3780
       - name: Hashes
         if: always()
-        run: sha256sum lockup/lockup-accent-1200.png lockup/lockup-accent.svg out/*
+        run: |
+          sha256sum lockup/lockup-accent-1200.png lockup/lockup-accent.svg out/* | tee out/sha256.txt
+          # Repeat the results as annotations, which the checks API serves
+          # without the log archive.
+          for f in out/pngcheck.txt out/check-png.txt out/check-render.txt out/compare.txt out/sha256.txt; do
+            if [ -f "$f" ]; then
+              echo "::notice title=$f::$(sed 's/%/%25/g' "$f" | awk '{printf "%s%%0A", $0}')"
+            fi
+          done
 
   check-contrast:
     # This pinning's own contract (tokens/contrast.contract.json) against its
