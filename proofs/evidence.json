@@ -1,0 +1,12 @@
+{
+  "$description": "Each choice needs a blessing: a signature over the sha256 pin of its record, listed in proofs/blessings.json. Written by hand until proofs/gen.mjs lands; gen.mjs must then emit color/mark-dot from the record {\"value\":\"#56D4DD\"} so the pin is unchanged.",
+  "canon": "sha256 over JSON with keys sorted, no whitespace",
+  "scope": "bdelanghe/brand",
+  "choices": [
+    {
+      "subject": "color/mark-dot",
+      "pin": "4a621ca7c4efea79bb43886758ca28115639a6290ea8e2cc2f1bb68230477302"
+    }
+  ],
+  "tokens": []
+}
