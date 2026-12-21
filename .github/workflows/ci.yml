@@ -55,6 +55,7 @@ jobs:
       - name: Fresh render of the SVG, compared with the shipped PNG
         run: |
           set -o pipefail
+          # The shipped SVG is generated with every token resolved, so it renders as is.
           resvg -w 1200 lockup/lockup-accent.svg out/render.png
           accent=$(node -e 'const t=require("./tokens/tokens.json");const r=v=>{const m=/^\{([\w.-]+)\}$/.exec(v);return m?r(m[1].split(".").reduce((o,k)=>o[k],t).$value):v};console.log(r(t.color.accent.$value))')
           convert out/render.png -background "$accent" -alpha remove -alpha off -strip -define png:exclude-chunks=all PNG24:out/render-flat.png
@@ -65,13 +66,36 @@ jobs:
           # Font builds differ between hosts, so antialiasing may differ; a
           # missing or extra line of text would differ by far more than 0.5%.
           test "${aefuzz%% *}" -le 3780
+      - name: Shipped marks render as images (favicon, manifest icon)
+        run: |
+          set -o pipefail
+          # resvg, like a browser loading an SVG as an image, fetches nothing
+          # outside the file and knows no tokens. Sample known points of each
+          # shipped mark and require the token colours there.
+          tok() { node -e 'const t=require("./tokens/tokens.json");const r=v=>{const m=/^\{([\w.-]+)\}$/.exec(v);return m?r(m[1].split(".").reduce((o,k)=>o[k],t).$value):v};console.log(r(t.color[process.argv[1]].$value).slice(1).toUpperCase())' "$1"; }
+          px() { convert "$1" -format "%[hex:p{$2}]" info: | cut -c1-6 | tr a-f A-F; }
+          fail=0
+          want() { got=$(px "$1" "$2"); if [ "$got" = "$3" ]; then r=ok; else r=FAIL; fail=1; fi; echo "$r $1 @$2 got $got want $3 ($4)" | tee -a out/marks.txt; }
+          resvg -w 512 mark/mark-accent.svg out/mark-accent.png
+          want out/mark-accent.png 362,356 "$(tok mark-dot)" mark-dot
+          want out/mark-accent.png 150,270 "$(tok accent-ink)" "r stem, accent-ink"
+          want out/mark-accent.png 0,0 000000 "outside the rounded corner, transparent"
+          bg=$(px out/mark-accent.png 60,256); a=$(tok accent); b=$(tok accent-strong)
+          node -e 'const [p,a,b]=process.argv.slice(1).map(h=>[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)));const ok=p.every((v,i)=>v>=Math.min(a[i],b[i])-2&&v<=Math.max(a[i],b[i])+2);console.log((ok?"ok":"FAIL")+" out/mark-accent.png @60,256 got "+process.argv[1]+" between accent and accent-strong");process.exit(ok?0:1)' "$bg" "$a" "$b" | tee -a out/marks.txt || fail=1
+          resvg -w 512 mark/mark-on-accent.svg out/mark-on-accent.png
+          want out/mark-on-accent.png 362,356 "$(tok mark-dot)" mark-dot
+          want out/mark-on-accent.png 150,270 "$(tok on-accent)" "r stem, on-accent"
+          # Control: the token-only source, loaded the same way, loses its colours.
+          resvg -w 512 svg/mark/mark-accent.svg out/source-as-image.png
+          echo "control: source svg/mark/mark-accent.svg as an image, @60,256 = $(px out/source-as-image.png 60,256), dot = $(px out/source-as-image.png 362,356)" | tee -a out/marks.txt
+          exit $fail
       - name: Hashes
         if: always()
         run: |
-          sha256sum lockup/lockup-accent-1200.png lockup/lockup-accent.svg out/* | tee out/sha256.txt
+          sha256sum lockup/lockup-accent-1200.png lockup/lockup-accent.svg mark/*.svg out/* | tee out/sha256.txt
           # Repeat the results as annotations, which the checks API serves
           # without the log archive.
-          for f in out/pngcheck.txt out/check-png.txt out/check-render.txt out/compare.txt out/sha256.txt; do
+          for f in out/pngcheck.txt out/check-png.txt out/check-render.txt out/compare.txt out/marks.txt out/sha256.txt; do
             if [ -f "$f" ]; then
               echo "::notice title=$f::$(sed 's/%/%25/g' "$f" | awk '{printf "%s%%0A", $0}')"
             fi

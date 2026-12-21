@@ -207,6 +207,7 @@ end Brand
 // exception; every choice needs a blessing, a hanko signature over the sha256 pin of its record.
 // A changed record unblesses itself. The choices are the unprovable inputs: the scale (base,
 // ratio), the role assignment (steps, floor, size budget), and the hairline (from, min).
+// color/mark-dot is the monogram's dot, primitive.cyan as shipped: chosen, not derived (#21).
 const canon = (v) => Array.isArray(v) ? `[${v.map(canon).join(",")}]`
   : v && typeof v === "object" ? `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${canon(v[k])}`).join(",")}}`
   : JSON.stringify(v);
@@ -215,6 +216,7 @@ const choices = [
   { subject: "type/scale", record: { base: scale.base.px, ratio: [scale.ratio.num, scale.ratio.den] } },
   { subject: "type/roles", record: { steps: scale.steps, floor: scale.floor.px, maxSizes: scale.maxSizes } },
   { subject: "color/hairline", record: { from: hl.from, min: hl.min } },
+  { subject: "color/mark-dot", record: { value: shipped.primitive.cyan.$value } },
 ].map(({ subject, record }) => ({ subject, pin: pin(record) }));
 const how = (k) => `${scale.base.px}px × (${scale.ratio.num}/${scale.ratio.den})^${k} = ${(scale.base.px * (scale.ratio.num / scale.ratio.den) ** k).toFixed(2)}px → ${stepPx(k)}px`;
 const lineTheorems = ["linTable_sound", "surfaces_resolve", "light_surfaces", "hairline_on_every_surface", "hairline_alpha_minimal", "line_is_ink_at_alpha"];

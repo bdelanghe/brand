@@ -306,7 +306,8 @@ def primitives : List Color := [
   { name := "amber-700", r := 122, g := 78, b := 23 },
   { name := "amber-100", r := 243, g := 232, b := 214 },
   { name := "red-700", r := 156, g := 32, b := 22 },
-  { name := "red-100", r := 244, g := 222, b := 221 }
+  { name := "red-100", r := 244, g := 222, b := 221 },
+  { name := "cyan", r := 86, g := 212, b := 221 }
 ]
 
 /-- Every color.* token tagged bdelanghe.role "surface", as shipped, and the primitive it aliases. -/

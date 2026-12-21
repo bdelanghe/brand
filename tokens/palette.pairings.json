@@ -46,7 +46,9 @@
     { "name": "blockquote bar / accent-soft on paper", "fg": "accent-soft", "bg": "paper", "kind": "ui" },
     { "name": "card border / accent-soft on accent-tint", "fg": "accent-soft", "bg": "accent-tint", "kind": "ui" },
     { "name": "focus ring / accent on paper", "fg": "accent", "bg": "paper", "kind": "ui" },
-    { "name": "focus ring / on-accent on accent", "fg": "on-accent", "bg": "accent", "kind": "ui" }
+    { "name": "focus ring / on-accent on accent", "fg": "on-accent", "bg": "accent", "kind": "ui" },
+    { "name": "mark dot / mark-dot on accent", "fg": "mark-dot", "bg": "accent", "kind": "ui" },
+    { "name": "mark dot / mark-dot on accent-strong (gradient end)", "fg": "mark-dot", "bg": "accent-strong", "kind": "ui" }
   ],
   "categorical": ["grade-enforced", "grade-partial", "grade-aspirational"]
 }
